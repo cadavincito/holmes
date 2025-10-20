@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HOLMES — Herramienta Predictiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Crimson+Text:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#556cc9;            /* azul claro de fondo */
+      --surface:#f2f5fb;       /* tarjetas más claras */
+      --stroke:#d1d9e6;        /* bordes */
+      --text:#0f172a;          /* texto principal */
+      --muted:#475569;         /* texto secundario */
+      --gold:#b48b44;          /* acento dorado botones */
+      --gold-2:#caa25a;        /* hover/acento */
+      --radius:18px;
+      --shadow:0 8px 24px rgba(16,24,40,.1);
+      --ring: 0 0 0 3px rgba(180,139,68,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text); font-family:Inter,system-ui,Arial,sans-serif;
+      background:
+        radial-gradient(900px 500px at -10% -10%, rgba(180,139,68,.08), transparent 60%),
+        radial-gradient(700px 600px at 110% 10%, rgba(78,115,255,.08), transparent 60%),
+        var(--bg);
+    }
+    .container{max-width:1160px; margin:0 auto; padding:22px}
+    /* Navbar */
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+    .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text)}
+    .brand img{height:40px; width:40px; border-radius:999px; background:#fff; border:1px solid var(--stroke)}
+    .nav-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .btn{border:1px solid var(--stroke); background:#f8fafc; color:var(--text); padding:10px 14px; border-radius:999px; cursor:pointer; min-height:44px}
+    .btn.gold{background:var(--gold); color:#ffffff; border-color:var(--gold); font-weight:800}
+    .btn.gold:hover{background:var(--gold-2); border-color:var(--gold-2)}
+
+    /* Hero */
+    .hero{display:grid; gap:12px; text-align:center; padding:24px 12px 6px}
+    h1{margin:0; font-size:clamp(26px, 6vw, 44px); line-height:1.1; font-family:"Crimson Text", serif; font-weight:700}
+    .sub{color:var(--muted); max-width:820px; margin:0 auto}
+    .hero-cta{display:flex; gap:10px; justify-content:center; margin-top:6px; flex-wrap:wrap}
+
+    /* Feature strip */
+    .features{margin-top:18px; display:grid; gap:12px; grid-template-columns:1fr;}
+    .card{background:var(--surface); border:1px solid var(--stroke); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; display:grid; gap:8px}
+    .card h3{margin:0; font-size:18px; color:#1f2937}
+    .card p{margin:0; color:var(--muted)}
+    @media(min-width:960px){ .features{grid-template-columns:repeat(3,1fr);} }
+
+    /* Main grid */
+    .main{display:grid; gap:14px; grid-template-columns:1fr; margin-top:18px}
+    @media(min-width:1040px){ .main{grid-template-columns:.9fr 1.1fr;} }
+
+    /* Process */
+    .process{display:grid; gap:10px}
+    .step{display:grid; gap:6px; padding:12px; border:1px solid var(--stroke); border-radius:14px; background:var(--surface)}
+    .step-title{display:flex; align-items:center; gap:10px; font-weight:700}
+    .badge{height:28px; min-width:28px; display:grid; place-items:center; border-radius:999px; background:#fff7ed; color:var(--gold); border:1px solid #f4e1b7}
+
+    /* Chat */
+    .chat-card{display:grid; grid-template-rows:auto 1fr auto; gap:10px; background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--stroke)}
+    .chat-top{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+    .title h2{margin:0; font-size:18px}
+    .mini{color:var(--muted); font-size:12px}
+    .chat{overflow:auto; padding-right:4px; display:flex; flex-direction:column; gap:8px; max-height:60vh}
+    @supports(height:1dvh){ .chat{ max-height:55dvh; } }
+    .msg{padding:10px 12px; border-radius:14px; max-width:88%; line-height:1.45; border:1px solid var(--stroke)}
+    .user{margin-left:auto; background:#dbeafe; border-color:#bfdbfe}
+    .assistant{background:#f1f5fb; border-color:var(--stroke)}
+    form{position:sticky; bottom:0; background:var(--surface); display:grid; grid-template-columns:1fr auto; gap:8px; border-top:1px solid var(--stroke); padding:8px 0 0}
+    textarea{width:100%; min-height:56px; resize:vertical; padding:10px 12px; border-radius:12px; border:1px solid var(--stroke); background:#ffffff; color:var(--text); outline:none}
+    textarea:focus{box-shadow:var(--ring)}
+    .send{background:var(--gold); color:#ffffff; font-weight:800; border:0; padding:12px 16px; border-radius:12px; cursor:pointer; min-height:44px}
+
+    /* Dialog */
+    dialog{border:1px solid var(--stroke); border-radius:16px; background:#ffffff; color:var(--text); padding:0; max-width:780px; box-shadow:var(--shadow)}
+    .dlg-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--stroke)}
+    .dlg-body{padding:14px}
+    .close{border:1px solid var(--stroke); background:#fff; color:var(--text); border-radius:10px; padding:6px 10px; cursor:pointer}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#f8fafc; border:1px solid var(--stroke); padding:10px; border-radius:10px; overflow:auto}
+
+    footer{margin:22px auto 8px; text-align:center; color:var(--muted); font-size:12px}
+    a{color:var(--gold)}
+
+    /* Mobile micro-tweaks */
+    @media (max-width:640px){
+      .container{padding:14px}
+      .brand img{height:32px;width:32px}
+      .btn{padding:10px 12px}
+      .card{padding:12px}
+      .msg{max-width:92%}
+      textarea{min-height:54px}
+	img{width:90px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- NAV -->
+    <nav class="nav">
+      <a class="brand" href="#">
+        <img src="holmes.jpg" style="width:120px;height:auto;"alt="HOLMES" onerror="this.style.display='none'">
+      </a>
+      <div class="nav-actions">
+        <button class="btn" id="btnPrompt">Prompt guía</button>
+        <button class="btn gold" onclick="document.getElementById('input').focus()">Probar prototipo</button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1>Decidir mejor, antes de demandar</h1>
+      <p class="sub">IA para responsabilidad civil por accidentes de tránsito: estandariza hechos, cruza jurisprudencia y entrega un pronóstico motivado para elegir entre demandar, conciliar o desistir con evidencia.</p>
+      <div class="hero-cta">
+        <button class="btn gold" onclick="document.getElementById('input').focus()">Iniciar consulta</button>
+        <button class="btn" onclick="document.getElementById('stages').scrollIntoView({behavior:'smooth'})">Ver cómo funciona</button>
+      </div>
+    </section>
+
+    <!-- FEATURE STRIP -->
+    <section class="features">
+      <div class="card">
+        <h3>Hechos</h3>
+        <p>Normalización fáctica: sujetos, maniobra principal, factores de riesgo y daños alegados.</p>
+      </div>
+      <div class="card">
+        <h3>Jurisprudencia</h3>
+        <p>Comparación por patrones con la Sala Civil del Tribunal Superior de Medellín (línea 2024–2025) y mapa normativo aplicable.</p>
+      </div>
+      <div class="card">
+        <h3>Pronóstico</h3>
+        <p>Estimación motivada (0–100%) por rol procesal y tendencia por magistrado ponente con citas trazables.</p>
+      </div>
+    </section>
+
+    <!-- MAIN -->
+    <section class="main">
+      <!-- PROCESS -->
+      <div class="card process" id="stages">
+        <div class="title"><h2>Flujo de análisis</h2></div>
+        <div class="step">
+          <div class="step-title"><div class="badge">1</div> Ingreso</div>
+          <div class="mini">Describe el caso brevemente o usa el <a href="#" id="lnkPrompt">prompt guía</a>.</div>
+        </div>
+        <div class="step">
+          <div class="step-title"><div class="badge">2</div> Estandarización del caso</div>
+          <div class="mini">Identificación de sujetos y roles, maniobra principal, factores de riesgo y tipología de daños.</div>
+        </div>
+        <div class="step">
+          <div class="step-title"><div class="badge">3</div> Problema jurídico y mapa normativo</div>
+          <div class="mini">Formulación del problema (culpa, nexo, cobertura) y trazado normativo para contraste.</div>
+        </div>
+        <div class="step">
+          <div class="step-title"><div class="badge">4</div> Cruce jurisprudencial inteligente</div>
+          <div class="mini">Búsqueda y comparación multivariable con precedentes del Tribunal (2024–2025).</div>
+        </div>
+        <div class="step">
+          <div class="step-title"><div class="badge">5</div> Síntesis motivada y estimación</div>
+          <div class="mini">Porcentaje de éxito por rol, explicación y citas (radicado, ponente y fecha).</div>
+        </div>
+        <div class="step">
+          <div class="step-title"><div class="badge">6</div> Respuesta estructurada</div>
+          <div class="mini">Informe con reformulación neutral de hechos, análisis por magistrado y checklist de citas.</div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="chat-card">
+        <div class="chat-top">
+          <div class="title"><h2>Prototipo de consulta</h2></div>
+          <div class="mini">La API Key vive en el servidor. Este front llama a <code>/api/chat</code>.</div>
+        </div>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <form id="form">
+          <textarea id="input" placeholder="Escribe tu caso o pega el prompt guía…"></textarea>
+          <button class="send" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      HOLMES es un asistente de apoyo. No sustituye criterio profesional ni funciones jurisdiccionales.
+    </footer>
+  </div>
+
+  <!-- Prompt guía modal -->
+  <dialog id="dlgPrompt">
+    <div class="dlg-head">
+      <strong>Prompt guía</strong>
+      <button class="close" id="closePrompt">Cerrar</button>
+    </div>
+    <div class="dlg-body">
+      <p class="mini">Copia y ajusta los campos entre paréntesis:</p>
+      <pre class="kbd" id="promptText">Analiza el siguiente caso y emite tu respuesta: el (fecha exacta) en (municipio) ocurrió un accidente de tránsito en el que intervinieron (partes y calidad: conductor/propietario/aseguradora de cada vehículo). En cronología breve, los hechos relevantes son: (hechos relevantes en una secuencia corta y clara). Como consecuencia del siniestro, se alegan los siguientes daños: (materiales, morales, daño emergente, lucro cesante). Los vehículos involucrados fueron (tipo de cada vehículo) y presentaban estas condiciones: SOAT (vigente/no vigente), póliza de responsabilidad civil (sí/no; si aplica, nombre de la aseguradora y número), y estado mecánico (condiciones conocidas: frenos, luces, llantas, mantenimiento).</pre>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <button class="btn gold" id="copyPrompt">Copiar</button>
+        <button class="btn" id="usePrompt">Pegar en el chat</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // --- Modal Prompt ---
+    const dlg = document.getElementById('dlgPrompt');
+    const btnPrompt = document.getElementById('btnPrompt');
+    const lnkPrompt = document.getElementById('lnkPrompt');
+    const closePrompt = document.getElementById('closePrompt');
+    const copyPrompt = document.getElementById('copyPrompt');
+    const usePrompt = document.getElementById('usePrompt');
+
+    // Sanear contenido del <pre> por separadores Unicode problemáticos
+    const rawPrompt = document.getElementById('promptText').textContent;
+    const promptText = rawPrompt.replace(/[\u2028\u2029]/g, '\n');
+
+    btnPrompt.onclick = () => dlg.showModal();
+    if(lnkPrompt){ lnkPrompt.onclick = (e)=>{ e.preventDefault(); dlg.showModal(); }; }
+    closePrompt.onclick = () => dlg.close();
+
+    // Copiar con fallback
+    copyPrompt.onclick = async () => {
+      try{
+        if(navigator.clipboard && window.isSecureContext){
+          await navigator.clipboard.writeText(promptText);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = promptText; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        copyPrompt.textContent='Copiado ✓';
+        setTimeout(()=>copyPrompt.textContent='Copiar', 1200);
+      }catch(err){
+        console.error('Clipboard error', err);
+        alert('No se pudo copiar. Intenta manualmente.');
+      }
+    }
+
+    usePrompt.onclick = () => { const el = document.getElementById('input'); el.value = promptText; dlg.close(); el.focus(); };
+
+    // --- Chat logic ---
+    const chatEl = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+
+    const history = [
+      { role: 'system', content: 'Eres HOLMES, asistente de análisis predictivo en responsabilidad civil extracontractual por accidentes de tránsito. Tu tono es profesional, claro y neutral. Pide datos faltantes con precisión y reporta supuestos explícitos cuando apliquen.' }
+    ];
+
+    function addMsg(role, text){
+      const el = document.createElement('div');
+      el.className = `msg ${role === 'user' ? 'user' : 'assistant'}`;
+      el.textContent = text;
+      chatEl.appendChild(el);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if(!text) return;
+      input.value = '';
+
+      history.push({ role: 'user', content: text });
+      addMsg('user', text);
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await resp.json();
+        const reply = data.reply || '(sin respuesta)';
+        history.push({ role: 'assistant', content: reply });
+        addMsg('assistant', reply);
+      } catch(err){
+        addMsg('assistant', '⚠️ Error al contactar el servidor. Verifica que el backend esté activo.');
+      }
+
+      // Para activar streaming (bloque a bloque):
+      // await streamReply(history);
+    });
+
+    async function streamReply(messages){
+      try{
+        const resp = await fetch('/api/chat-stream', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages })
+        });
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = '';
+        const el = document.createElement('div');
+        el.className = 'msg assistant';
+        el.textContent = '';
+        chatEl.appendChild(el);
+
+        // Buffer para "bloque a bloque"
+        let buf = '';
+        let lastFlushLen = 0;
+
+        while(true){
+          const { done, value } = await reader.read();
+          if(done) break;
+          acc += decoder.decode(value, { stream: true });
+
+          // ✅ Separador correcto de eventos SSE
+          const parts = acc.split('\n\n');
+          for(let i=0; i<parts.length-1; i++){
+            const block = parts[i].trim();
+            if(block.startsWith('data: ')){
+              const json = block.slice(6);
+              try{
+                const evt = JSON.parse(json);
+                if(evt.type === 'response.output_text.delta'){
+                  buf += evt.delta;
+                  // Actualiza cuando llega un salto de línea o el buffer crece >180 chars
+                  if (evt.delta.includes('\n') || buf.length - lastFlushLen > 180) {
+                    el.textContent = buf;
+                    lastFlushLen = buf.length;
+                  }
+                } else if(evt.type === 'response.completed'){
+                  el.textContent = buf;
+                  messages.push({ role: 'assistant', content: el.textContent });
+                }
+              }catch{}
+            }
+          }
+          acc = parts[parts.length-1];
+          chatEl.scrollTop = chatEl.scrollHeight;
+        }
+      }catch(err){ addMsg('assistant', '⚠️ Error de streaming.'); }
+    }
+
+    /* --- Self-tests mínimos (en consola) --- */
+    (function(){
+      const t='a\n\n{"t":1}\n\nend';
+      const p=t.split('\n\n');
+      console.assert(p.length===3,'split test failed');
+      console.assert(typeof promptText==='string' && promptText.length>10,'prompt text invalid');
+    })();
+  </script>
+</body>
+</html>
